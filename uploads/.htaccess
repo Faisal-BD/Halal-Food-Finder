@@ -1,0 +1,40 @@
+# ==========================================================================
+#  uploads/ — user-supplied files are served STATICALLY only, never executed.
+#
+#  Primary protection lives in the app layer (save_uploaded_image() validates
+#  real MIME + getimagesize(), stores files with random names and a forced
+#  image extension). Everything below is defense-in-depth.
+#
+#  IMPORTANT: we deliberately do NOT use `php_admin_flag`/`php_admin_value`
+#  here. Those are server-config-only directives; Apache rejects them inside
+#  an .htaccess file with "php_admin_flag not allowed here" and returns
+#  HTTP 500 for EVERY file in this folder (which breaks image serving).
+#  Denying access to script files below prevents execution just as well and
+#  is fully valid in .htaccess.
+# ==========================================================================
+
+# Deny access to — and therefore execution of — any server-side script,
+# whatever the handler config. A denied request is never passed to a handler.
+<FilesMatch "(?i)\.(php|phtml|php3|php4|php5|php7|php8|phps|phar|pl|py|cgi|asp|aspx|jsp|sh|exe)$">
+    # Apache 2.4+
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    # Apache 2.2 fallback
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# As a second layer, strip any PHP/CGI handler mapping in this directory so a
+# script file could not be executed even if the rules above were overridden.
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .phar .cgi .pl .py
+    RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .phar
+</IfModule>
+
+# Don't let the browser sniff a different content type.
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

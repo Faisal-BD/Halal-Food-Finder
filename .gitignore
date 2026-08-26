@@ -1,0 +1,31 @@
+# ---- Halal Food Finder ----------------------------------------------------
+
+# Local secrets / per-machine config (NEVER commit real DB credentials)
+config/config.local.php
+
+# Logs & PHP error output
+*.log
+error_log
+php_errors.log
+
+# Claude Code / editor / IDE
+.claude/
+.vscode/
+.idea/
+*.sublime-*
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+._*
+
+# Dependency / build artefacts (not used now, but future-proofing)
+/vendor/
+/node_modules/
+
+# Keep the uploads folder in the repo, but ignore anything dropped in later.
+# (The bundled demo images are force-added — see below.)
+uploads/restaurants/*
+!uploads/restaurants/rest_*
+!uploads/.htaccess

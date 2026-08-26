@@ -1,0 +1,64 @@
+# ==========================================================================
+#  Halal Food Finder — Apache configuration
+#  Works from the web root OR any sub-folder (no hard-coded RewriteBase).
+# ==========================================================================
+
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Send every request that is NOT a real file or directory to the
+    # front controller. Using a relative target keeps this portable when
+    # the app lives in a sub-folder (e.g. http://localhost/halalfinder/).
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.+)$ index.php?url=$1 [QSA,L]
+</IfModule>
+
+# --------------------------------------------------------------------------
+#  Block direct access to sensitive files
+# --------------------------------------------------------------------------
+# Never serve the local config, SQL dumps, logs, docs or dotfiles directly.
+<FilesMatch "(?i)\.(sql|log|md|ini|json|lock|example\.php)$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Deny anything under /config (belt-and-braces alongside the front controller)
+RedirectMatch 403 (?i)^.*/config/.*\.php$
+
+# --------------------------------------------------------------------------
+#  Security headers
+# --------------------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# --------------------------------------------------------------------------
+#  Cache static assets
+# --------------------------------------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg      "access plus 1 month"
+    ExpiresByType image/png       "access plus 1 month"
+    ExpiresByType image/webp      "access plus 1 month"
+    ExpiresByType text/css        "access plus 1 week"
+    ExpiresByType text/javascript "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+
+# --------------------------------------------------------------------------
+#  Compression
+# --------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json
+</IfModule>
